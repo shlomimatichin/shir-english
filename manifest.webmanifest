@@ -1,0 +1,17 @@
+{
+  "name": "שיר לומדת אנגלית",
+  "short_name": "שיר אנגלית",
+  "description": "משחק לימוד אנגלית – אותיות וצלילים",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBEFFF",
+  "theme_color": "#FF5DA2",
+  "icons": [
+    { "src": "assets/art/icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "assets/art/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,101 @@
+/* ---- design tokens ---- */
+:root {
+  --ground: #FBEFFF;     /* pale lavender-pink */
+  --text:   #3F2A63;     /* deep grape */
+  --accent: #FF5DA2;     /* unicorn magenta */
+  --accent-2: #5BD1E6;   /* sky aqua */
+  --mint:   #8DE8B0;
+  --sun:    #FFE26B;
+  --peach:  #FFB36B;
+  --grape-soft: #B98BFF;
+
+  --rainbow: linear-gradient(90deg, #FF5DA2, #FFB36B, #FFE26B, #8DE8B0, #5BD1E6, #B98BFF);
+  --card: #FFFFFF;
+
+  --r-lg: 28px;
+  --r-md: 20px;
+  --r-sm: 14px;
+  --shadow: 0 10px 28px rgba(126, 63, 153, 0.18);
+  --shadow-sm: 0 4px 12px rgba(126, 63, 153, 0.14);
+
+  --font-eng: 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
+  --font-ui:  'Rubik', 'Noto Sans Hebrew', 'Heebo', system-ui, sans-serif;
+}
+
+/* ---- self-hosted fonts (variable: one file covers all weights) ---- */
+@font-face { font-family: 'Rubik';   font-style: normal; font-weight: 300 900; font-display: swap; src: url('../assets/fonts/rubik.ttf') format('truetype'); }
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 300 700; font-display: swap; src: url('../assets/fonts/fredoka.ttf') format('truetype'); }
+
+/* ---- reset ---- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font-ui);
+  color: var(--text);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255, 93, 162, 0.16), transparent 60%),
+    radial-gradient(120% 80% at 0% 0%, rgba(91, 209, 230, 0.16), transparent 60%),
+    linear-gradient(165deg, #FFF1FB 0%, #F3ECFF 48%, #E9F8FF 100%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+img { max-width: 100%; display: block; }
+
+/* form classes: English glyphs vs Hebrew text */
+.eng { font-family: var(--font-eng); }
+.heb { font-family: var(--font-ui); }
+
+/* ---- app shell ---- */
+.score-ribbon {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  background: var(--rainbow);
+  box-shadow: 0 4px 16px rgba(126, 63, 153, 0.22);
+  color: #fff;
+  min-height: 52px;
+}
+
+.screen {
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}

@@ -1,0 +1,44 @@
+// App shell: owns the DOM root, the always-visible score ribbon, and navigation
+// between the menu and the game.
+import { getProgress } from './storage.js';
+import { renderMenu } from './menu.js';
+import { startGame } from './game.js';
+
+const ribbonEl = document.getElementById('score-ribbon');
+const screenEl = document.getElementById('screen');
+
+function trophy(emoji, n) {
+  return n > 0 ? `<span class="trophy"><span class="t-emoji">${emoji}</span><span class="t-count">${n}</span></span>` : '';
+}
+
+export function refreshRibbon() {
+  const p = getProgress();
+  const trophies = [trophy('🦄', p.unicorns), trophy('👑', p.crowns), trophy('⭐', p.stars)]
+    .filter(Boolean).join('') || '<span class="trophy trophy-empty">✨</span>';
+  const flame = p.currentStreak > 0 ? `<span class="streak">🔥${p.currentStreak}</span>` : '';
+  ribbonEl.innerHTML = `
+    <div class="trophies">${trophies}</div>
+    <div class="score-box"><span class="score-label">ניקוד</span><span class="score-num">${p.score}</span></div>
+    ${flame}
+  `;
+}
+
+const nav = {
+  toMenu() { renderMenu(screenEl, nav); refreshRibbon(); },
+  toGame() { startGame(screenEl, nav); refreshRibbon(); },
+  refresh: refreshRibbon,
+};
+
+// Resume an audio context after the first user gesture (mobile autoplay policy).
+window.addEventListener('pointerdown', function unlock() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) { try { new AC().resume(); } catch {} }
+  window.removeEventListener('pointerdown', unlock);
+}, { once: true });
+
+nav.toMenu();
+
+// Register the service worker for offline play (ignored on file://).
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
