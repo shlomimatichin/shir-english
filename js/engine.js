@@ -102,6 +102,8 @@ export function submitAnswer(question, chosenValue) {
     newStar: false,
     newCrown: false,
     newUnicorn: false,
+    newToilet: false,
+    newOwl: false,
     streak: p.currentStreak,
   };
 
@@ -116,7 +118,7 @@ export function submitAnswer(question, chosenValue) {
     result.pointsGained = CONFIG.points.correct + bonus;
     p.score += result.pointsGained;
 
-    // reward ladder
+    // reward ladder: 7-in-a-row -> star -> crown -> unicorn -> toilet -> owl
     p.correctTowardStar += 1;
     if (p.correctTowardStar >= CONFIG.rewards.correctPerStar) {
       p.correctTowardStar = 0;
@@ -130,12 +132,23 @@ export function submitAnswer(question, chosenValue) {
           p.crowns -= CONFIG.rewards.crownsPerUnicorn;
           p.unicorns += 1;
           result.newUnicorn = true;
+          if (p.unicorns >= CONFIG.rewards.unicornsPerToilet) {
+            p.unicorns -= CONFIG.rewards.unicornsPerToilet;
+            p.toilets += 1;
+            result.newToilet = true;
+            if (p.toilets >= CONFIG.rewards.toiletsPerOwl) {
+              p.toilets -= CONFIG.rewards.toiletsPerOwl;
+              p.owls += 1;
+              result.newOwl = true;
+            }
+          }
         }
       }
     }
   } else {
     stat.wrong += 1;
     p.currentStreak = 0;
+    p.correctTowardStar = 0; // a star requires CONSECUTIVE correct answers
   }
 
   result.streak = p.currentStreak;

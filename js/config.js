@@ -20,11 +20,14 @@ export const CONFIG = {
     streakBonusMax: 20 // capped extra points from streak
   },
 
-  // Reward ladder: 5 correct-in-a-row -> star, 5 stars -> crown, 5 crowns -> unicorn
+  // Reward ladder: 7 correct-in-a-row -> star, 5 stars -> crown, 5 crowns -> unicorn,
+  // 5 unicorns -> toilet, 5 toilets -> owl
   rewards: {
-    correctPerStar: 5,
+    correctPerStar: 7,
     starsPerCrown: 5,
     crownsPerUnicorn: 5,
+    unicornsPerToilet: 5,
+    toiletsPerOwl: 5,
   },
 
   maxChoices: 16, // answer grid never shows more than this

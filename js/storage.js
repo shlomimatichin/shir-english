@@ -10,6 +10,8 @@ function freshProgress() {
     stars: 0,
     crowns: 0,
     unicorns: 0,
+    toilets: 0,
+    owls: 0,
     currentStreak: 0,   // consecutive correct answers (resets on a wrong answer)
     bestStreak: 0,
     correctTowardStar: 0, // counts up to CONFIG.rewards.correctPerStar

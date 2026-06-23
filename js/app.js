@@ -13,7 +13,7 @@ function trophy(emoji, n) {
 
 export function refreshRibbon() {
   const p = getProgress();
-  const trophies = [trophy('🦄', p.unicorns), trophy('👑', p.crowns), trophy('⭐', p.stars)]
+  const trophies = [trophy('🦉', p.owls), trophy('🚽', p.toilets), trophy('🦄', p.unicorns), trophy('👑', p.crowns), trophy('⭐', p.stars)]
     .filter(Boolean).join('') || '<span class="trophy trophy-empty">✨</span>';
   const flame = p.currentStreak > 0 ? `<span class="streak">🔥${p.currentStreak}</span>` : '';
   ribbonEl.innerHTML = `

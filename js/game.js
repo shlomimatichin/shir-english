@@ -89,7 +89,9 @@ function onTap(el, q, state, tileEls, container, nav) {
     feedback.className = 'feedback good';
     nav.refresh();
 
-    if (res.newUnicorn) { rewardPop('🦄', 'חד־קרן חדש!'); delay = 2400; }
+    if (res.newOwl) { rewardPop('🦉', 'ינשוף חדש!'); delay = 2400; }
+    else if (res.newToilet) { rewardPop('🚽', 'אסלה חדשה!'); delay = 2400; }
+    else if (res.newUnicorn) { rewardPop('🦄', 'חד־קרן חדש!'); delay = 2400; }
     else if (res.newCrown) { rewardPop('👑', 'כתר חדש!'); delay = 2400; }
     else if (res.newStar) { rewardPop('⭐', 'כוכב חדש!'); delay = 2400; }
     else { confettiBurst(22); delay = 1200; }

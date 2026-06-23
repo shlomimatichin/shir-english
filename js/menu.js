@@ -4,8 +4,10 @@ import { CONFIG } from './config.js';
 import { getProgress, resetAll, persist } from './storage.js';
 
 function collection(p) {
-  // Earned unicorns shown as a rainbow row (each a different hue), then crowns, then stars.
+  // Earned trophies, biggest first: owls, toilets, unicorns (each a different hue), crowns, stars.
   let html = '';
+  for (let i = 0; i < (p.owls || 0); i++) html += `<span class="coin">🦉</span>`;
+  for (let i = 0; i < (p.toilets || 0); i++) html += `<span class="coin">🚽</span>`;
   for (let i = 0; i < p.unicorns; i++) {
     html += `<span class="coin uni" style="filter:hue-rotate(${i * 47}deg)">🦄</span>`;
   }
@@ -34,7 +36,7 @@ export function renderMenu(container, nav) {
         <img class="hero-unicorn float" src="assets/art/unicorn.svg" alt="חד־קרן" />
         <img class="hero-rainbow" src="assets/art/rainbow.svg" alt="" />
         <h1 class="title">שיר לומדת אנגלית</h1>
-        <p class="subtitle">אותיות וצלילים · A–O</p>
+        <p class="subtitle">אותיות וצלילים · A–Z</p>
       </div>
 
       <button class="play-btn pop" id="play-btn">בואו נשחק! ▶</button>
