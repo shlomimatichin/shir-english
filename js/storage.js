@@ -16,7 +16,8 @@ function freshProgress() {
     bestStreak: 0,
     correctTowardStar: 0, // counts up to CONFIG.rewards.correctPerStar
     soundOn: true,
-    items: {},          // id -> { weight, correct, wrong, consecutiveCorrect }
+    bestExam: null,     // { correct, total } — best finished exam
+    lastExam: null,     // { correct, total } — most recent finished exam
   };
 }
 
@@ -31,7 +32,8 @@ function load() {
       // Simple migration: keep nothing risky, start clean on a schema bump.
       return freshProgress();
     }
-    return { ...freshProgress(), ...data, items: data.items || {} };
+    const { items, ...rest } = data; // `items` (old per-letter weights) is no longer used
+    return { ...freshProgress(), ...rest };
   } catch {
     return freshProgress();
   }
@@ -47,19 +49,6 @@ function save() {
 
 export function getProgress() {
   return progress;
-}
-
-// Per-item stats, created lazily with sensible defaults.
-export function getItemStat(id) {
-  if (!progress.items[id]) {
-    progress.items[id] = {
-      weight: CONFIG.weight.default,
-      correct: 0,
-      wrong: 0,
-      consecutiveCorrect: 0,
-    };
-  }
-  return progress.items[id];
 }
 
 export function persist() {

@@ -2,16 +2,8 @@
 export const CONFIG = {
   schemaVersion: 1,
 
-  // Spaced-repetition weighting. Each item has a weight; selection is weighted-random.
-  weight: {
-    default: 1,
-    min: 0.15,   // floor: an item she knows well still shows up rarely
-    max: 3,      // ceiling: an item she misses shows up often
-    easeAfterStreak: 3, // start easing the weight DOWN after this many correct in a row (per item)
-    downFactor: 0.6,    // on each correct beyond the streak threshold: weight *= downFactor
-    upFactor: 1.7,      // on a wrong answer: weight = weight*upFactor + upAdd
-    upAdd: 0.3,
-  },
+  memorizeNoRepeat: 5, // memorize never repeats one of the last N cards
+  examOptions: 6,      // answer tiles per exam question (1 right + 5 wrong)
 
   // Scoring
   points: {
@@ -29,6 +21,4 @@ export const CONFIG = {
     unicornsPerToilet: 5,
     toiletsPerOwl: 5,
   },
-
-  maxChoices: 16, // answer grid never shows more than this
 };

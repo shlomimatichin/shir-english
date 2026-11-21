@@ -1,19 +1,13 @@
-// Game logic: weighted item selection, question building, grading, weighting,
-// scoring and the reward ladder. No DOM here — pure-ish, easy to reason about.
+// Pure game logic: memorize picking, exam building, answer options, rewards.
+import { ITEMS } from './data.js';
 import { CONFIG } from './config.js';
-import { ITEMS, FORM_LABEL } from './data.js';
-import { getProgress, getItemStat, persist } from './storage.js';
+import { getProgress, persist } from './storage.js';
 
-const enabledItems = () => ITEMS.filter((it) => it.enabled);
+const DIRS = ['en2he', 'he2en'];
+const randDir = () => DIRS[Math.floor(Math.random() * 2)];
+const answerKey = (dir) => (dir === 'en2he' ? 'he' : 'en');
 
-// Valid prompt/answer form pairs per item type.
-const formsOf = (item) => Object.keys(item.forms);
-
-function pick(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function shuffle(arr) {
+export function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -22,136 +16,79 @@ function shuffle(arr) {
   return a;
 }
 
-// --- weighted-random item selection (avoids repeating the last item) ---
-export function selectItem(lastId = null) {
-  let pool = enabledItems();
-  if (lastId && pool.length > 1) pool = pool.filter((it) => it.id !== lastId);
-
-  const weights = pool.map((it) => getItemStat(it.id).weight);
-  const total = weights.reduce((s, w) => s + w, 0);
-  let r = Math.random() * total;
-  for (let i = 0; i < pool.length; i++) {
-    r -= weights[i];
-    if (r <= 0) return pool[i];
-  }
-  return pool[pool.length - 1];
+// Random card, never one of the last N shown. Caller keeps `recentIds`.
+export function pickMemorize(recentIds = []) {
+  const blocked = new Set(recentIds.slice(-CONFIG.memorizeNoRepeat));
+  const pool = ITEMS.filter((i) => !blocked.has(i.id));
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  return { item, dir: randDir() };
 }
 
-// --- build a question for an item ---
-// Shows one form, asks for another. Choices are the same answer-form drawn from
-// items of the SAME type (so a single-letter sound is never mixed with a combo).
-export function buildQuestion(item) {
-  const forms = formsOf(item);
-  const promptForm = pick(forms);
-  const answerForm = pick(forms.filter((f) => f !== promptForm));
+// Every item exactly once, fresh order, random direction per question.
+export function buildExam() {
+  return shuffle(ITEMS).map((item) => ({ item, dir: randDir() }));
+}
 
-  const correct = item.forms[answerForm];
-
-  // distractors: other same-type items that have this answer form, unique strings
-  const seen = new Set([correct]);
-  const distractors = [];
-  for (const other of shuffle(enabledItems())) {
-    if (other.type !== item.type) continue;
-    if (other.id === item.id) continue;
-    const val = other.forms[answerForm];
-    if (val == null || seen.has(val)) continue;
-    seen.add(val);
-    distractors.push(val);
-    if (distractors.length >= CONFIG.maxChoices - 1) break;
-  }
-
-  const choices = shuffle([correct, ...distractors]);
-
+// Prompt + correct answer + shuffled options (wrong ones: other same-kind answers).
+export function buildOptions(item, dir) {
+  const key = answerKey(dir);
+  const correct = item[key];
+  const others = [...new Set(
+    ITEMS.filter((o) => o.kind === item.kind && o.id !== item.id).map((o) => o[key])
+  )].filter((s) => s !== correct);
+  const wrong = shuffle(others).slice(0, CONFIG.examOptions - 1);
   return {
-    itemId: item.id,
-    type: item.type,
-    promptForm,
-    answerForm,
-    promptValue: item.forms[promptForm],
-    promptLabel: FORM_LABEL[promptForm],
-    answerLabel: FORM_LABEL[answerForm],
+    prompt: dir === 'en2he' ? item.en : item.he,
     correct,
-    choices,
+    options: shuffle([correct, ...wrong]),
   };
 }
 
-// --- adjust an item's frequency weight after an answer ---
-function adjustWeight(stat, wasCorrect) {
-  const w = CONFIG.weight;
-  if (wasCorrect) {
-    stat.consecutiveCorrect += 1;
-    if (stat.consecutiveCorrect >= w.easeAfterStreak) {
-      stat.weight = Math.max(w.min, stat.weight * w.downFactor);
-    }
-  } else {
-    stat.consecutiveCorrect = 0;
-    stat.weight = Math.min(w.max, stat.weight * w.upFactor + w.upAdd);
-  }
-}
+// --- rewards: 7 in a row -> star -> crown -> unicorn -> toilet -> owl ---
+const LADDER = [
+  ['stars', 'starsPerCrown', 'crowns', 'newCrown'],
+  ['crowns', 'crownsPerUnicorn', 'unicorns', 'newUnicorn'],
+  ['unicorns', 'unicornsPerToilet', 'toilets', 'newToilet'],
+  ['toilets', 'toiletsPerOwl', 'owls', 'newOwl'],
+];
 
-// --- grade an answer string; updates score, streak, rewards, weights ---
-// Returns what changed so the UI can celebrate appropriately.
-export function submitAnswer(question, chosenValue) {
-  const correct = chosenValue === question.correct;
+export function awardCorrect() {
   const p = getProgress();
-  const stat = getItemStat(question.itemId);
+  const res = { pointsGained: 0, newStar: false, newCrown: false, newUnicorn: false, newToilet: false, newOwl: false };
+  p.currentStreak += 1;
+  p.bestStreak = Math.max(p.bestStreak, p.currentStreak);
+  const bonus = Math.min(CONFIG.points.streakBonusMax, p.currentStreak * CONFIG.points.streakStep);
+  res.pointsGained = CONFIG.points.correct + bonus;
+  p.score += res.pointsGained;
 
-  const result = {
-    correct,
-    pointsGained: 0,
-    newStar: false,
-    newCrown: false,
-    newUnicorn: false,
-    newToilet: false,
-    newOwl: false,
-    streak: p.currentStreak,
-  };
-
-  adjustWeight(stat, correct);
-
-  if (correct) {
-    stat.correct += 1;
-    p.currentStreak += 1;
-    p.bestStreak = Math.max(p.bestStreak, p.currentStreak);
-
-    const bonus = Math.min(CONFIG.points.streakBonusMax, p.currentStreak * CONFIG.points.streakStep);
-    result.pointsGained = CONFIG.points.correct + bonus;
-    p.score += result.pointsGained;
-
-    // reward ladder: 7-in-a-row -> star -> crown -> unicorn -> toilet -> owl
-    p.correctTowardStar += 1;
-    if (p.correctTowardStar >= CONFIG.rewards.correctPerStar) {
-      p.correctTowardStar = 0;
-      p.stars += 1;
-      result.newStar = true;
-      if (p.stars >= CONFIG.rewards.starsPerCrown) {
-        p.stars -= CONFIG.rewards.starsPerCrown;
-        p.crowns += 1;
-        result.newCrown = true;
-        if (p.crowns >= CONFIG.rewards.crownsPerUnicorn) {
-          p.crowns -= CONFIG.rewards.crownsPerUnicorn;
-          p.unicorns += 1;
-          result.newUnicorn = true;
-          if (p.unicorns >= CONFIG.rewards.unicornsPerToilet) {
-            p.unicorns -= CONFIG.rewards.unicornsPerToilet;
-            p.toilets += 1;
-            result.newToilet = true;
-            if (p.toilets >= CONFIG.rewards.toiletsPerOwl) {
-              p.toilets -= CONFIG.rewards.toiletsPerOwl;
-              p.owls += 1;
-              result.newOwl = true;
-            }
-          }
-        }
-      }
+  p.correctTowardStar += 1;
+  if (p.correctTowardStar >= CONFIG.rewards.correctPerStar) {
+    p.correctTowardStar = 0;
+    p.stars += 1;
+    res.newStar = true;
+    for (const [from, perKey, to, flag] of LADDER) {
+      if (p[from] < CONFIG.rewards[perKey]) break;
+      p[from] -= CONFIG.rewards[perKey];
+      p[to] += 1;
+      res[flag] = true;
     }
-  } else {
-    stat.wrong += 1;
-    p.currentStreak = 0;
-    p.correctTowardStar = 0; // a star requires CONSECUTIVE correct answers
   }
-
-  result.streak = p.currentStreak;
   persist();
-  return result;
+  return res;
+}
+
+export function awardWrong() {
+  const p = getProgress();
+  p.currentStreak = 0;
+  p.correctTowardStar = 0; // a star requires CONSECUTIVE correct answers
+  persist();
+}
+
+export function finishExam(correct, total) {
+  const p = getProgress();
+  p.lastExam = { correct, total };
+  const isBest = !p.bestExam || correct > p.bestExam.correct;
+  if (isBest) p.bestExam = { correct, total };
+  persist();
+  return { isBest };
 }
