@@ -1,4 +1,4 @@
-// Main menu: hero, big play button, the "treasure" collection, sound toggle,
+// Main menu: hero, two mode buttons (memorize / exam), the "treasure" collection, sound toggle,
 // and a red reset-confirmation modal.
 import { CONFIG } from './config.js';
 import { getProgress, resetAll, persist } from './storage.js';
@@ -28,6 +28,12 @@ function progressBar(p) {
     </div>`;
 }
 
+function bestLine(p) {
+  if (!p.bestExam) return '';
+  const last = p.lastExam ? ` · אחרון: <span class="num">${p.lastExam.correct}/${p.lastExam.total}</span>` : '';
+  return `<div class="best-line">🏆 שיא במבחן: <span class="num">${p.bestExam.correct}/${p.bestExam.total}</span>${last}</div>`;
+}
+
 export function renderMenu(container, nav) {
   const p = getProgress();
   container.innerHTML = `
@@ -36,10 +42,14 @@ export function renderMenu(container, nav) {
         <img class="hero-unicorn float" src="assets/art/unicorn.svg" alt="חד־קרן" />
         <img class="hero-rainbow" src="assets/art/rainbow.svg" alt="" />
         <h1 class="title">שיר לומדת אנגלית</h1>
-        <p class="subtitle">אותיות וצלילים · A–Z</p>
+        <p class="subtitle">אוצר מילים למבחן</p>
       </div>
 
-      <button class="play-btn pop" id="play-btn">בואו נשחק! ▶</button>
+      <div class="modes">
+        <button class="play-btn" id="memorize-btn">📖 לשנן</button>
+        <button class="play-btn pop" id="exam-btn">📝 מבחן</button>
+        ${bestLine(p)}
+      </div>
 
       <section class="shelf">
         <h2 class="shelf-title">האוצר שלי 💎</h2>
@@ -53,7 +63,8 @@ export function renderMenu(container, nav) {
       </div>
     </div>`;
 
-  container.querySelector('#play-btn').addEventListener('click', () => nav.toGame());
+  container.querySelector('#memorize-btn').addEventListener('click', () => nav.toMemorize());
+  container.querySelector('#exam-btn').addEventListener('click', () => nav.toExam());
 
   container.querySelector('#sound-toggle').addEventListener('click', (e) => {
     p.soundOn = !p.soundOn;

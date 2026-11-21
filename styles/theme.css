@@ -87,13 +87,13 @@
 .prompt-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .prompt-tag { font-size: .9rem; font-weight: 700; color: #fff; background: var(--grape-soft); padding: 4px 16px; border-radius: 999px; }
 .prompt-card {
-  width: min(100%, 280px); aspect-ratio: 16 / 10; background: var(--card); border-radius: var(--r-lg);
+  width: min(100%, 340px); min-height: 150px; background: var(--card); border-radius: var(--r-lg);
   box-shadow: var(--shadow); display: grid; place-items: center;
   border: 4px solid #fff; outline: 4px solid rgba(255,93,162,.15);
 }
-.prompt-value { font-weight: 700; line-height: 1; }
-.prompt-value.eng { font-size: clamp(4rem, 22vw, 6.5rem); color: var(--accent); }
-.prompt-value.heb { font-size: clamp(3.4rem, 18vw, 5.5rem); color: var(--text); }
+.prompt-value { font-weight: 700; line-height: 1.2; text-align: center; padding: 0 12px; }
+.prompt-value.eng { font-family: var(--font-eng); font-size: clamp(1.8rem, 9vw, 2.6rem); color: var(--accent); }
+.prompt-value.heb { font-size: clamp(1.7rem, 8.5vw, 2.4rem); color: var(--text); }
 
 .feedback { min-height: 1.7rem; font-weight: 900; font-size: 1.2rem; }
 .feedback.good { color: #18a558; animation: pop-in .35s ease both; }
@@ -117,8 +117,53 @@
 .tile.wrong { border-color: #ff7a99; background: #fff0f3; animation: shake .4s ease; }
 .tile.chosen { box-shadow: 0 0 0 4px rgba(255,93,162,.25), var(--shadow-sm); }
 
-/* nicer column counts on wider phones / desktop */
-@media (min-width: 420px) { .choices { grid-template-columns: repeat(4, 1fr); } }
+/* word/phrase tiles: two columns, text sized for whole words */
+.choices.words { grid-template-columns: 1fr 1fr; }
+.choices.words .tile { min-height: 64px; line-height: 1.2; text-align: center; }
+.choices.words .tile.eng { font-size: clamp(1.05rem, 4.6vw, 1.35rem); }
+.choices.words .tile.heb { font-size: clamp(1.05rem, 4.6vw, 1.35rem); }
+.feedback .eng { font-family: var(--font-eng); color: var(--accent); }
+
+.exam-status { flex: 1; text-align: center; font-size: 1.15rem; font-weight: 700; }
+.num { font-family: var(--font-eng); font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+.exam-bar { height: 10px; border-radius: 999px; background: rgba(126,63,153,.12); overflow: hidden; }
+.exam-bar-fill { height: 100%; background: var(--rainbow); transition: width .4s ease; }
+
+/* ============================ memorize ============================ */
+.flashcard {
+  background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow);
+  border: 4px solid #fff; outline: 4px solid rgba(255,93,162,.15);
+  padding: 28px 18px; display: flex; flex-direction: column; align-items: center; gap: 18px;
+  min-height: 300px; justify-content: center; cursor: pointer; user-select: none;
+}
+.card-line { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.card-text { font-weight: 700; line-height: 1.2; text-align: center; }
+.card-text.eng { font-family: var(--font-eng); font-size: clamp(2rem, 10vw, 2.8rem); color: var(--accent); }
+.card-text.heb { font-size: clamp(1.9rem, 9vw, 2.6rem); color: var(--text); }
+.card-divider { width: 60%; height: 3px; border-radius: 3px; background: rgba(126,63,153,.12); }
+.card-answer { animation: pop-in .3s ease both; }
+.card-hint { color: var(--grape-soft); font-weight: 700; font-size: 1.05rem; }
+.speak-btn {
+  font-size: 1.7rem; width: 56px; height: 56px; border-radius: 50%; background: #fff0f7;
+  box-shadow: var(--shadow-sm); display: grid; place-items: center; flex: none;
+}
+.speak-btn:active { transform: scale(.9); }
+.next-btn { align-self: center; }
+
+/* ============================ menu modes + summary ============================ */
+.modes { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+.best-line { font-weight: 700; color: var(--grape-soft); }
+
+.summary { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.summary-title { font-size: 1.3rem; font-weight: 700; color: var(--grape-soft); }
+.summary-score { font-size: clamp(4rem, 22vw, 6rem); color: var(--accent); line-height: 1; }
+.summary-msg { font-size: 1.6rem; font-weight: 900; }
+.summary-best { font-size: 1.3rem; font-weight: 900; color: #e8a400; animation: pop-in .4s ease both; }
+.missed { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.missed-row { display: flex; justify-content: center; gap: 8px; font-size: 1.1rem; flex-wrap: wrap; }
+.missed-row .eng { font-family: var(--font-eng); color: var(--accent); font-weight: 700; }
+.missed-dash { color: var(--grape-soft); }
+.summary-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
 
 /* ============================ effects ============================ */
 .confetti { position: absolute; top: -8vh; will-change: transform; animation-name: confetti-fall; animation-timing-function: linear; animation-fill-mode: forwards; }

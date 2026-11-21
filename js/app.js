@@ -1,8 +1,9 @@
 // App shell: owns the DOM root, the always-visible score ribbon, and navigation
-// between the menu and the game.
+// between the menu, memorize and exam screens.
 import { getProgress } from './storage.js';
 import { renderMenu } from './menu.js';
-import { startGame } from './game.js';
+import { startMemorize } from './memorize.js';
+import { startExam } from './exam.js';
 
 const ribbonEl = document.getElementById('score-ribbon');
 const screenEl = document.getElementById('screen');
@@ -25,7 +26,8 @@ export function refreshRibbon() {
 
 const nav = {
   toMenu() { renderMenu(screenEl, nav); refreshRibbon(); },
-  toGame() { startGame(screenEl, nav); refreshRibbon(); },
+  toMemorize() { startMemorize(screenEl, nav); refreshRibbon(); },
+  toExam() { startExam(screenEl, nav); refreshRibbon(); },
   refresh: refreshRibbon,
 };
 
