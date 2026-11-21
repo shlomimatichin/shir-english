@@ -12,6 +12,7 @@ const REWARDS = [
   ['newStar', '⭐', 'כוכב חדש!'],
 ];
 
+const SKIP_GUARD_MS = 600;
 let timer = null;
 let session = null; // { questions, index, correct, missed }
 
@@ -62,11 +63,15 @@ function showQuestion(container, nav) {
     nav.toMenu();
   });
 
-  let graded = false;
+  let gradedAt = 0;
   const tileEls = Array.from(container.querySelectorAll('.tile'));
   tileEls.forEach((el) => el.addEventListener('click', () => {
-    if (graded) { s.index += 1; showQuestion(container, nav); return; }
-    graded = true;
+    if (gradedAt) {
+      // tap to skip ahead — but ignore a quick double-tap so the correction is seen
+      if (Date.now() - gradedAt < SKIP_GUARD_MS) return;
+      s.index += 1; showQuestion(container, nav); return;
+    }
+    gradedAt = Date.now();
     const chosen = q.options[Number(el.dataset.i)];
     const feedback = container.querySelector('#feedback');
     tileEls.forEach((t) => { if (q.options[Number(t.dataset.i)] === q.correct) t.classList.add('right'); });

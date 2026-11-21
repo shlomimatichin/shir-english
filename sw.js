@@ -56,7 +56,9 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache:'reload' skips the HTTP cache so a new version never mixes with stale files
+  const reqs = ASSETS.map((url) => new Request(url, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(reqs)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -65,13 +67,39 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Safari plays audio via Range requests and rejects a full 200 — answer with a 206 slice.
+async function rangeResponse(range, cached) {
+  const buf = await cached.arrayBuffer();
+  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+  const size = buf.byteLength;
+  let start = m[1] ? Number(m[1]) : 0;
+  let end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (!m[1] && m[2]) { start = Math.max(0, size - Number(m[2])); end = size - 1; } // suffix range
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const range = e.request.headers.get('Range');
   e.respondWith(
-    caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
-      return res;
-    }).catch(() => hit))
+    caches.match(e.request).then((hit) => {
+      if (hit && range) return rangeResponse(range, hit);
+      if (hit) return hit;
+      return fetch(e.request).then((res) => {
+        if (res.status === 200 && !range) { // never cache errors or partial responses
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
   );
 });
